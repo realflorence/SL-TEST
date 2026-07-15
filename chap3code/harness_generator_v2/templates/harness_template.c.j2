@@ -1,0 +1,56 @@
+#include "klee/klee.h"
+#include <stdlib.h>
+#include <stdint.h>
+#include <stddef.h>
+
+{% if struct_definitions -%}
+/* ===== 结构体定义（从 BC 文件提取）===== */
+{% for struct_def in struct_definitions -%}
+{{ struct_def }}
+
+{% endfor -%}
+{% endif -%}
+/* ===== 接口宏默认定义（必须存在） ===== */
+
+#ifndef ASSUMPTIONS
+#define ASSUMPTIONS{% if constraint_statements %} \
+{% for stmt in constraint_statements -%}
+    {{ stmt }}{% if not loop.last %} \
+{% endif %}
+{%- endfor %}{% endif %}
+
+#endif
+
+#ifndef STUB_INIT
+#define STUB_INIT
+#endif
+
+#ifndef OBSERVE
+#define OBSERVE
+#endif
+
+/* ===== 目标函数声明 ===== */
+{{ function_decl }};
+
+/* ===== harness 入口 ===== */
+int main() {
+
+    /* ---- 符号化输入 ---- */
+{% for line in all_symbolic_lines -%}
+{{ line }}
+{% endfor -%}
+
+    /* ---- 约束注入 ---- */
+    ASSUMPTIONS
+
+    /* ---- stub / 初始化 ---- */
+    STUB_INIT
+
+    /* ---- 函数调用 ---- */
+    {{ call_statement }}
+
+    /* ---- 观察点 ---- */
+    OBSERVE
+
+    return 0;
+}

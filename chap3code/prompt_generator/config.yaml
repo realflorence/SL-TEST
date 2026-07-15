@@ -1,0 +1,48 @@
+# 批量生成KLEE分析提示词 - 配置文件
+
+# 路径配置
+paths:
+  klee_results: "/home/exp2zsm/harness_generator_v2/test_results/klee_runs_instrumented"
+  pipeline_runs: "/home/exp2zsm/pipeline/runs"
+  klee_analyzer: "/home/exp2zsm/klee_analyzer"
+  intermediate_dir: "/home/exp2zsm/prompt_generator/intermediate/klee_runs_instrumented"
+  output_base: "/home/exp2zsm/pipeline/runs"
+  statistics_file: "statistics_instrumented.csv"  # 统计数据CSV文件（记录各步骤效果指标）
+
+# 处理配置
+processing:
+  skip_existing: false         # 关闭断点续跑，覆盖已有提示词
+  max_workers: 8               # 并发数（1=串行，>1=并发）
+  limit: null                  # 限制处理样本数（null=处理全部）
+
+# KLEE分析配置
+klee_analyzer:
+  skip_steps: []               # 默认运行所有步骤（可设置为[2,3]跳过约束处理）
+  language: "cn"               # 自然语言输出语言
+
+# 提示词配置（6版本消融实验）
+prompts:
+  v0_baseline:
+    role: "code_reviewer"
+    task: "baseline_vulnerability_detection"
+  v1_basic:
+    role: "klee_analyst_basic"
+    task: "detect_with_basic_klee"
+  v2_constraints:
+    role: "klee_analyst_basic"
+    task: "detect_with_constraints"
+  v3_paths:
+    role: "klee_analyst_basic"
+    task: "detect_with_paths"
+  v4_full:
+    role: "klee_analyst_basic"
+    task: "detect_with_full_klee"
+  v5_comprehensive:
+    role: "klee_analyst_basic"
+    task: "comprehensive_vulnerability_analysis"
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(levelname)s - %(message)s"
+  file: "logs/main.log"
